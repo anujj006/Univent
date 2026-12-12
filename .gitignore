@@ -1,0 +1,15 @@
+# local secrets and tool state
+.neon
+.env.local
+.originkit/
+
+# dependencies and build output
+node_modules/
+dist/
+backend/target/
+
+# logs and editor files
+*.log
+.DS_Store
+.idea/
+.vscode/
