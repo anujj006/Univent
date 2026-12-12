@@ -25,14 +25,11 @@ export function SectionHero() {
       </div>
       <header className="nav">
         <div className="brand">
-          <svg viewBox="0 0 26 18" fill="none" aria-hidden="true">
-            <path
-              d="M2 3.5h22v4a2 2 0 0 0 0 3v4H2v-4a2 2 0 0 0 0-3v-4Z"
-              stroke="#F4E3B0"
-              strokeWidth="1.6"
-              strokeLinejoin="round"
-            />
-            <path d="M16 3.5v11" stroke="#F4E3B0" strokeWidth="1.6" strokeDasharray="2 2" />
+          <svg viewBox="0 0 28 22" fill="none" aria-hidden="true">
+            <rect x="1" y="1.3" width="26" height="19.4" rx="4" stroke="currentColor" stroke-width="1.6"></rect>
+            <path d="M1.5 7h25" stroke="currentColor" stroke-width="1.6"></path>
+            <path d="M9 7v13.3" stroke="currentColor" stroke-width="1.6"></path>
+            <path d="M14.2 12.3h7.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.8"></path>
           </svg>{" "}
           univent{" "}
         </div>
@@ -43,7 +40,7 @@ export function SectionHero() {
           <a href="#how-it-works">How it works</a>
         </nav>
         <div className="right">
-          <a className="signin" href="#login">
+          <a className="signin" href="#">
             Sign in
           </a>
           <a className="cta" href="#events">
@@ -62,11 +59,11 @@ export function SectionHero() {
           <span>One place to join.</span>
         </h1>
         <p className="sub">
-          Find what your clubs run this week, save a seat in one tap, and carry a QR ticket on your
-          phone. Organizers check people in at the door in seconds.
+          Find what your clubs run this week, save a seat in one tap, and carry a QR
+          ticket on your phone. Organizers check people in at the door in seconds.
         </p>
         <div className="buttons">
-          <a className="btn primary" href="#events">
+          <a className="btn primary" href="#">
             Browse events{" "}
             <svg
               width="16"
@@ -79,7 +76,7 @@ export function SectionHero() {
               <path d="M3 8h10M9 4l4 4-4 4" />
             </svg>
           </a>
-          <a className="btn ghost" href="#organizers">
+          <a className="btn ghost" href="#">
             Run an event
           </a>
         </div>
