@@ -1,11 +1,16 @@
 import { useEffect, useState } from "react";
 import Hero52 from "@/components/originkit/hero-52";
 import AuthPage from "@/components/univent/AuthPage";
+import StudentSpace from "@/components/univent/StudentSpace";
+import OrganizerSpace from "@/components/univent/OrganizerSpace";
 import { stitchBodyHtml } from "./stitch-content";
 import { stitchScript } from "./stitch-script";
 
+type Space = "student" | "organizer" | null;
+
 export default function App() {
   const [authOpen, setAuthOpen] = useState(false);
+  const [space, setSpace] = useState<Space>(null);
 
   useEffect(() => {
     const el = document.createElement("script");
@@ -30,17 +35,36 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!authOpen) return;
+    if (!authOpen && !space) return;
     window.scrollTo(0, 0);
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setAuthOpen(false);
+      if (event.key === "Escape") {
+        setAuthOpen(false);
+        setSpace(null);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [authOpen]);
+  }, [authOpen, space]);
+
+  if (space === "student") {
+    return <StudentSpace onExit={() => setSpace(null)} />;
+  }
+
+  if (space === "organizer") {
+    return <OrganizerSpace onExit={() => setSpace(null)} />;
+  }
 
   if (authOpen) {
-    return <AuthPage onClose={() => setAuthOpen(false)} />;
+    return (
+      <AuthPage
+        onClose={() => setAuthOpen(false)}
+        onSignIn={(role) => {
+          setAuthOpen(false);
+          setSpace(role);
+        }}
+      />
+    );
   }
 
   return (

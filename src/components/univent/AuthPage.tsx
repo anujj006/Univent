@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from "react";
 
 type Props = {
   onClose: () => void;
+  onSignIn?: (role: "student" | "organizer") => void;
 };
 
 const LINE = "#e4d9c8";
 
-export default function AuthPage({ onClose }: Props) {
+export default function AuthPage({ onClose, onSignIn }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isLogin, setIsLogin] = useState(true);
   const [role, setRole] = useState<"student" | "organizer">("student");
@@ -277,7 +278,13 @@ export default function AuthPage({ onClose }: Props) {
         </p>
 
         {/* Form */}
-        <form onSubmit={(e) => e.preventDefault()} className="mt-6 flex flex-col gap-4">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            onSignIn?.(role);
+          }}
+          className="mt-6 flex flex-col gap-4"
+        >
           {!isLogin && (
             <div>
               <label htmlFor="auth-name" className="mb-2 block text-[12.5px] font-medium text-plum/80">
@@ -388,6 +395,7 @@ export default function AuthPage({ onClose }: Props) {
         {/* SSO */}
         <button
           type="button"
+          onClick={() => onSignIn?.(role)}
           className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border bg-transparent px-4 py-3.5 text-[13.5px] font-medium text-plum/85 transition-colors hover:bg-plum/[0.04]"
           style={{ borderColor: LINE }}
         >
