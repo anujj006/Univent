@@ -304,6 +304,14 @@
   animation-delay: 440ms;
 }
 
+.create-parts > *:nth-child(9) {
+  animation-delay: 490ms;
+}
+
+.create-parts > *:nth-child(10) {
+  animation-delay: 540ms;
+}
+
 .create-label {
   display: block;
   margin-bottom: 0.4rem;
@@ -330,6 +338,22 @@
 
 .create-field::placeholder {
   color: rgba(43, 10, 13, 0.28);
+}
+
+.create-area {
+  display: block;
+  min-height: 5.1rem;
+  line-height: 1.5;
+  resize: none;
+}
+
+/* Native arrow replaced so the select matches the other fields. */
+.create-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%232b0a0d' stroke-opacity='0.55' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.95rem center;
+  padding-right: 2.2rem;
 }
 
 .create-field:hover {

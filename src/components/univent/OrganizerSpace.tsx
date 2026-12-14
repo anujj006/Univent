@@ -51,6 +51,7 @@ export default function OrganizerSpace({ onExit, userName }: Props) {
   const [tab, setTab] = useState<Tab>("overview");
   const [query, setQuery] = useState("");
   const [club, setClub] = useState<OrganizerClubStats | null>(null);
+  const [clubs, setClubs] = useState<OrganizerClubStats[]>([]);
   const [events, setEvents] = useState<OrganizerEvent[]>([]);
   const [guests, setGuests] = useState<Guest[]>([]);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -109,6 +110,7 @@ export default function OrganizerSpace({ onExit, userName }: Props) {
       );
 
       setClub(summary[0] ?? null);
+      setClubs(summary);
       setEvents(mapped);
       setGuests(guestLists.flat());
     } catch (cause) {
@@ -195,9 +197,9 @@ export default function OrganizerSpace({ onExit, userName }: Props) {
     }
   };
 
-  const addEvent = async (input: CreateEventInput) => {
-    if (!club) throw new Error("No club to publish under.");
-    await createEvent(club.id, input);
+  const addEvent = async (clubId: string, input: CreateEventInput) => {
+    if (!clubId) throw new Error("No club to publish under.");
+    await createEvent(clubId, input);
     setCreating(false);
     await load();
     setTab("events");
@@ -870,7 +872,7 @@ export default function OrganizerSpace({ onExit, userName }: Props) {
         </div>
       )}
 
-      {creating && <CreateEvent onCreate={addEvent} onClose={() => setCreating(false)} />}
+      {creating && <CreateEvent clubs={clubs} onCreate={addEvent} onClose={() => setCreating(false)} />}
     </SpaceShell>
   );
 }
@@ -1041,17 +1043,22 @@ function DoorPanel({
 }
 
 function CreateEvent({
+  clubs,
   onCreate,
   onClose,
 }: {
-  onCreate: (input: CreateEventInput) => Promise<void>;
+  clubs: OrganizerClubStats[];
+  onCreate: (clubId: string, input: CreateEventInput) => Promise<void>;
   onClose: () => void;
 }) {
   const tomorrow = new Date(Date.now() + 86_400_000);
+  const [clubId, setClubId] = useState(clubs[0]?.id ?? "");
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(localDay(tomorrow));
   const [time, setTime] = useState("18:00");
   const [room, setRoom] = useState("");
+  const [description, setDescription] = useState("");
+  const [image, setImage] = useState("");
   const [cap, setCap] = useState("80");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -1059,7 +1066,7 @@ function CreateEvent({
   const selectedDate = new Date(`${date}T12:00`);
   const todayStart = new Date();
   todayStart.setHours(0, 0, 0, 0);
-  const valid = title.trim().length > 1 && date.trim().length > 0 && time.trim().length > 0;
+  const valid = title.trim().length > 1 && date.trim().length > 0 && time.trim().length > 0 && clubId.length > 0;
 
   const submit = async () => {
     if (!valid || pending) return;
@@ -1072,12 +1079,19 @@ function CreateEvent({
       setError("The start time must be in the future.");
       return;
     }
+    const picture = image.trim();
+    if (picture && !/^https?:\/\//i.test(picture)) {
+      setError("The image link must start with http:// or https://.");
+      return;
+    }
     const capacity = Math.max(1, Number(cap) || 1);
     setPending(true);
     setError(null);
     try {
-      await onCreate({
+      await onCreate(clubId, {
         title: title.trim(),
+        description: description.trim() || undefined,
+        imageUrl: picture || undefined,
         location: room.trim() || "Venue to confirm",
         startAt: start.toISOString(),
         endAt: new Date(start.getTime() + 2 * 3600_000).toISOString(),
@@ -1116,7 +1130,7 @@ function CreateEvent({
               <h2 id="create-event-title" className="space-display mt-2 text-[35px] leading-[0.95]">
                 Create an event.
               </h2>
-              <p className="mt-2 max-w-[290px] text-[11.5px] leading-[1.5] text-plum/45">
+              <p className="mt-2 max-w-[300px] text-[11.5px] leading-[1.5] text-plum/45">
                 It starts as a draft. Publish when the room is ready.
               </p>
             </div>
@@ -1144,6 +1158,24 @@ function CreateEvent({
               <label htmlFor="new-title" className="create-label">Event name</label>
               <input id="new-title" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Zine fair and swap" className="create-field" required />
             </div>
+
+            {clubs.length > 1 && (
+              <div>
+                <label htmlFor="new-club" className="create-label">Club</label>
+                <select
+                  id="new-club"
+                  value={clubId}
+                  onChange={(event) => setClubId(event.target.value)}
+                  className="create-field create-select"
+                  style={{ colorScheme: "light" }}
+                  required
+                >
+                  {clubs.map((item) => (
+                    <option key={item.id} value={item.id}>{item.name}</option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             <div className="grid grid-cols-2 gap-3">
               <div>
@@ -1173,6 +1205,36 @@ function CreateEvent({
                   seats
                 </span>
               </div>
+            </div>
+
+            <div>
+              <label htmlFor="new-about" className="create-label">
+                About <span className="font-normal text-plum/35">optional</span>
+              </label>
+              <textarea
+                id="new-about"
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+                rows={2}
+                maxLength={5000}
+                placeholder="What happens, who it is for, what to bring."
+                className="create-field create-area"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="new-image" className="create-label">
+                Image link <span className="font-normal text-plum/35">optional</span>
+              </label>
+              <input
+                id="new-image"
+                type="text"
+                inputMode="url"
+                value={image}
+                onChange={(event) => setImage(event.target.value)}
+                placeholder="https://…/photo.jpg"
+                className="create-field"
+              />
             </div>
 
             {error && (
