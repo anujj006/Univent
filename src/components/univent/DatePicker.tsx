@@ -57,11 +57,12 @@ export default function DatePicker({ selected, onSelect, minDate }: Props) {
     const close = () => setOpen(false);
 
     document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
+    // Capture, so the open panel takes Escape before the card and the app.
+    document.addEventListener("keydown", onKeyDown, true);
     window.addEventListener("resize", close);
     return () => {
       document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("keydown", onKeyDown, true);
       window.removeEventListener("resize", close);
     };
   }, [open]);

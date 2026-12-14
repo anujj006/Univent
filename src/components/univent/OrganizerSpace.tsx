@@ -1037,6 +1037,17 @@ function CreateEvent({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Escape closes this card first. It must not reach the app's "leave space" handler.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.stopPropagation();
+      onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
   const selectedDate = new Date(`${date}T12:00`);
   const todayStart = new Date();
   todayStart.setHours(0, 0, 0, 0);
