@@ -64,6 +64,17 @@ export default function StudentSpace({ onExit, userName }: Props) {
   const [actionError, setActionError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
+  // Escape closes the event sheet. It must not reach the app's "leave space" handler.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || !openId) return;
+      event.stopPropagation();
+      setOpenId(null);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [openId]);
+
   const load = async () => {
     setLoading(true);
     setError(null);

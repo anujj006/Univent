@@ -63,6 +63,25 @@ export default function OrganizerSpace({ onExit, userName }: Props) {
   const [actionError, setActionError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
+  // Escape closes the topmost sheet. It must not reach the app's "leave space" handler.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (creating) {
+        event.stopPropagation();
+        setCreating(false);
+      } else if (guestEventId) {
+        event.stopPropagation();
+        setGuestEventId(null);
+      } else if (openId) {
+        event.stopPropagation();
+        setOpenId(null);
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [creating, guestEventId, openId]);
+
   const load = async () => {
     setLoading(true);
     setError(null);
@@ -1036,17 +1055,6 @@ function CreateEvent({
   const [cap, setCap] = useState("80");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  // Escape closes this card first. It must not reach the app's "leave space" handler.
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      event.stopPropagation();
-      onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
 
   const selectedDate = new Date(`${date}T12:00`);
   const todayStart = new Date();
