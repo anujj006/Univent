@@ -41,11 +41,11 @@ export default function App() {
     };
   }, []);
 
-  // The hero button is an anchor. Open the auth page when it is clicked.
+  // Sign in links and "Run an event" buttons open the auth page.
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
-      if (target?.closest("a.signin")) {
+      if (target?.closest("a.signin, [data-auth]")) {
         event.preventDefault();
         setAuthOpen(true);
       }

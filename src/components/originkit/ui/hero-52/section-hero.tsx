@@ -63,7 +63,7 @@ export function SectionHero() {
           ticket on your phone. Organizers check people in at the door in seconds.
         </p>
         <div className="buttons">
-          <a className="btn primary" href="#">
+          <a className="btn primary" href="#events">
             Browse events{" "}
             <svg
               width="16"
@@ -76,7 +76,7 @@ export function SectionHero() {
               <path d="M3 8h10M9 4l4 4-4 4" />
             </svg>
           </a>
-          <a className="btn ghost" href="#">
+          <a className="btn ghost" href="#" data-auth>
             Run an event
           </a>
         </div>
