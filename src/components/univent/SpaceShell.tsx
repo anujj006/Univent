@@ -16,6 +16,7 @@ type Props = {
     onChange: (value: string) => void;
     placeholder: string;
   };
+  userName?: string;
   children: ReactNode;
 };
 
@@ -24,7 +25,19 @@ const LABEL: Record<Kind, string> = {
   organizer: "Organizer space",
 };
 
-export default function SpaceShell({ kind, onExit, nav, active, onTab, search, children }: Props) {
+const initials = (name?: string) =>
+  name
+    ? name
+        .split(" ")
+        .filter(Boolean)
+        .map((part) => part[0])
+        .join("")
+        .slice(0, 2)
+        .toUpperCase()
+    : "";
+
+export default function SpaceShell({ kind, onExit, nav, active, onTab, search, userName, children }: Props) {
+  const accountName = userName || (kind === "student" ? "Ada Lovelace" : "ACM Studio");
   return (
     <div className="space relative min-h-screen w-full font-sans">
       <div className="space-grain" aria-hidden="true" />
@@ -99,9 +112,7 @@ export default function SpaceShell({ kind, onExit, nav, active, onTab, search, c
 
             <span className="hidden text-right sm:block">
               <span className="block text-[10.5px] leading-tight text-plum/45">{LABEL[kind]}</span>
-              <span className="block text-[11.5px] font-medium leading-tight">
-                {kind === "student" ? "Ada Lovelace" : "ACM Studio"}
-              </span>
+              <span className="block text-[11.5px] font-medium leading-tight">{accountName}</span>
             </span>
 
             <span
@@ -110,7 +121,7 @@ export default function SpaceShell({ kind, onExit, nav, active, onTab, search, c
               }`}
               aria-hidden="true"
             >
-              {kind === "student" ? "AL" : "AC"}
+              {initials(accountName) || (kind === "student" ? "AL" : "AC")}
             </span>
 
             <button

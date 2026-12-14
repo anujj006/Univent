@@ -1,3 +1,11 @@
+import type {
+  ClubSummary,
+  EventDetail,
+  Participant,
+  RegistrationDetail,
+} from "../../lib/api";
+import { fmtDay, fmtMonth, fmtTime, fmtWeekday, localIsoDay, shortCodeOf } from "../../lib/format";
+
 export type StudentEvent = {
   id: string;
   title: string;
@@ -5,15 +13,18 @@ export type StudentEvent = {
   clubId: string;
   weekday: string;
   day: number;
+  month: string;
   iso: string;
   time: string;
   venue: string;
   price: string;
   seats: string;
-  category: "Tech" | "Arts" | "Music" | "Outdoors" | "Career";
+  confirmed: number;
+  capacity: number;
+  category: string;
   description: string;
-  code: string;
   image: string;
+  code: string;
 };
 
 export type Club = {
@@ -33,7 +44,10 @@ export type Guest = {
   code: string;
   time: string;
   checkedIn: boolean;
+  studentNumber?: string | null;
 };
+
+export type OrganizerStatus = "Live" | "Draft" | "Published" | "Cancelled" | "Completed";
 
 export type OrganizerEvent = {
   id: string;
@@ -43,227 +57,163 @@ export type OrganizerEvent = {
   filled: number;
   cap: number;
   checked: number;
-  status: "Live" | "Published" | "Draft";
-  revenue: number;
+  status: OrganizerStatus;
+  live: boolean;
   image: string;
+  startAt: string;
+  endAt: string;
 };
 
-export const STUDENT_EVENTS: StudentEvent[] = [
-  {
-    id: "design-after-dark",
-    title: "Design After Dark",
-    host: "ACM Studio",
-    clubId: "acm-studio",
-    weekday: "Fri",
-    day: 18,
-    iso: "2026-12-18",
-    time: "6:30 PM",
-    venue: "The Foundry, Studio 204",
-    price: "Free",
-    seats: "12 spots left",
-    category: "Tech",
-    description:
-      "A late-night build session for people who like making things. Bring a half-finished idea or come to help someone else ship theirs.",
-    code: "UNI-4F2A-18",
-    image: "/events/design-after-dark.jpg",
-  },
-  {
-    id: "ceramics-open-studio",
-    title: "Ceramics Open Studio",
-    host: "Art Society",
-    clubId: "art-society",
-    weekday: "Tue",
-    day: 15,
-    iso: "2026-12-15",
-    time: "5:00 PM",
-    venue: "Clay Room B",
-    price: "$4",
-    seats: "8 spots left",
-    category: "Arts",
-    description:
-      "Wheels, clay and open tables. A studio monitor is on hand if you have never thrown before. Firing is included in the ticket.",
-    code: "UNI-1C7B-15",
-    image: "/events/ceramics.jpg",
-  },
-  {
-    id: "jazz-on-the-quad",
-    title: "Jazz on the Quad",
-    host: "Jazz Collective",
-    clubId: "jazz-collective",
-    weekday: "Thu",
-    day: 17,
-    iso: "2026-12-17",
-    time: "7:00 PM",
-    venue: "Main Quad",
-    price: "Free",
-    seats: "Open to all",
-    category: "Music",
-    description:
-      "Two student bands and an open jam after the set. Bring a blanket. Instruments welcome, amps provided.",
-    code: "UNI-7D3E-17",
-    image: "/events/jazz.jpg",
-  },
-  {
-    id: "sunrise-trail-run",
-    title: "Sunrise Trail Run",
-    host: "Trail Club",
-    clubId: "trail-club",
-    weekday: "Sat",
-    day: 19,
-    iso: "2026-12-19",
-    time: "7:00 AM",
-    venue: "Meet at Gate 3",
-    price: "Free",
-    seats: "All paces welcome",
-    category: "Outdoors",
-    description:
-      "An easy 5k on the river trail, then coffee back at the gate. No pace groups, nobody gets left behind.",
-    code: "UNI-3A9C-19",
-    image: "/events/trail.jpg",
-  },
-  {
-    id: "founders-table",
-    title: "Founders Table",
-    host: "Campus Entrepreneurship",
-    clubId: "entrepreneurship",
-    weekday: "Wed",
-    day: 16,
-    iso: "2026-12-16",
-    time: "5:30 PM",
-    venue: "Innovation Commons",
-    price: "Free",
-    seats: "18 spots left",
-    category: "Career",
-    description:
-      "Six student founders, one long table, no pitch decks. Come with one question you cannot answer alone.",
-    code: "UNI-6B2D-16",
-    image: "/events/founders.jpg",
-  },
-  {
-    id: "midnight-movie",
-    title: "Midnight Movie: Before Sunrise",
-    host: "North Lawn Picture Show",
-    clubId: "film-society",
-    weekday: "Sun",
-    day: 20,
-    iso: "2026-12-20",
-    time: "11:00 PM",
-    venue: "North Lawn",
-    price: "Free",
-    seats: "64 going",
-    category: "Arts",
-    description:
-      "A projector, blankets and hot cider on the north lawn. The film starts when the last blanket is down.",
-    code: "UNI-8E4A-20",
-    image: "/events/midnight.jpg",
-  },
+const FALLBACK_IMAGES = [
+  "/events/design-after-dark.jpg",
+  "/events/ceramics.jpg",
+  "/events/jazz.jpg",
+  "/events/trail.jpg",
+  "/events/founders.jpg",
+  "/events/midnight.jpg",
 ];
 
-export const CLUBS: Club[] = [
-  {
-    id: "art-society",
-    name: "Art Society",
-    initials: "AS",
-    kind: "Studio & making",
-    accent: "#b85a45",
-    ink: "#fff8ea",
-    next: "Ceramics open studio · Tue",
-  },
-  {
-    id: "acm-studio",
-    name: "ACM Studio",
-    initials: "AC",
-    kind: "Build & design",
-    accent: "#d8b06a",
-    ink: "#2b0a0d",
-    next: "Design After Dark · Fri",
-  },
-  {
-    id: "jazz-collective",
-    name: "Jazz Collective",
-    initials: "JC",
-    kind: "Music & performance",
-    accent: "#4e5541",
-    ink: "#f7f0e1",
-    next: "Jazz on the Quad · Thu",
-  },
-  {
-    id: "trail-club",
-    name: "Trail Club",
-    initials: "TC",
-    kind: "Outdoors & movement",
-    accent: "#8a4a52",
-    ink: "#fff8ea",
-    next: "Sunrise trail run · Sat",
-  },
-  {
-    id: "entrepreneurship",
-    name: "Campus Entrepreneurship",
-    initials: "CE",
-    kind: "Founders & ideas",
-    accent: "#a5723e",
-    ink: "#fff8ea",
-    next: "Founders Table · Wed",
-  },
-  {
-    id: "film-society",
-    name: "North Lawn Picture Show",
-    initials: "NL",
-    kind: "Film & screenings",
-    accent: "#6d4a63",
-    ink: "#fff8ea",
-    next: "Midnight Movie · Sun",
-  },
+const ACCENTS: { accent: string; ink: string }[] = [
+  { accent: "#b85a45", ink: "#fff8ea" },
+  { accent: "#d8b06a", ink: "#2b0a0d" },
+  { accent: "#4e5541", ink: "#f7f0e1" },
+  { accent: "#8a4a52", ink: "#fff8ea" },
+  { accent: "#a5723e", ink: "#fff8ea" },
+  { accent: "#6d4a63", ink: "#fff8ea" },
 ];
 
-export const ORGANIZER_EVENTS: OrganizerEvent[] = [
-  {
-    id: "design-after-dark",
-    title: "Design After Dark",
-    when: "Fri 18 Dec · 6:30 PM",
-    room: "The Foundry, Studio 204",
-    filled: 212,
-    cap: 240,
-    checked: 96,
-    status: "Live",
-    revenue: 2840,
-    image: "/events/design-after-dark.jpg",
-  },
-  {
-    id: "ceramics-open-studio",
-    title: "Ceramics Open Studio",
-    when: "Tue 15 Dec · 5:00 PM",
-    room: "Clay Room B",
-    filled: 36,
-    cap: 40,
-    checked: 31,
-    status: "Published",
-    revenue: 144,
-    image: "/events/ceramics.jpg",
-  },
-  {
-    id: "jazz-on-the-quad",
-    title: "Jazz on the Quad",
-    when: "Thu 17 Dec · 7:00 PM",
-    room: "Main Quad",
-    filled: 150,
-    cap: 300,
-    checked: 118,
-    status: "Published",
-    revenue: 390,
-    image: "/events/jazz.jpg",
-  },
-];
+function hash(value: string) {
+  let result = 0;
+  for (let index = 0; index < value.length; index += 1) {
+    result = (result * 31 + value.charCodeAt(index)) >>> 0;
+  }
+  return result;
+}
 
-export const GUESTS: Guest[] = [
-  { id: "g1", eventId: "design-after-dark", name: "Ines Okafor", code: "UNI-8C1D", time: "6:41 PM", checkedIn: true },
-  { id: "g2", eventId: "design-after-dark", name: "Marcus Reed", code: "UNI-2B7E", time: "6:39 PM", checkedIn: true },
-  { id: "g3", eventId: "design-after-dark", name: "Priya Nair", code: "UNI-9A44", time: "6:36 PM", checkedIn: true },
-  { id: "g4", eventId: "design-after-dark", name: "Tom Beck", code: "UNI-5E03", time: "6:34 PM", checkedIn: true },
-  { id: "g5", eventId: "design-after-dark", name: "Maya Chen", code: "UNI-1F77", time: "—", checkedIn: false },
-  { id: "g6", eventId: "design-after-dark", name: "Noah Ruiz", code: "UNI-4D20", time: "—", checkedIn: false },
-  { id: "g7", eventId: "ceramics-open-studio", name: "Jules Moreau", code: "UNI-7B31", time: "4:58 PM", checkedIn: true },
-  { id: "g8", eventId: "ceramics-open-studio", name: "Sara Ahmed", code: "UNI-2C90", time: "—", checkedIn: false },
-  { id: "g9", eventId: "jazz-on-the-quad", name: "Liam Foster", code: "UNI-9E12", time: "6:55 PM", checkedIn: true },
-  { id: "g10", eventId: "jazz-on-the-quad", name: "Emma Sato", code: "UNI-3D58", time: "—", checkedIn: false },
-];
+export function imageFor(id: string, imageUrl?: string | null, title?: string) {
+  if (imageUrl) return imageUrl;
+  const label = (title ?? "").toLowerCase();
+  if (/acoustic|music|jazz|concert|mic/.test(label)) return "/events/jazz.jpg";
+  if (/hack|code|sprint|spring|boot|workshop/.test(label)) return "/events/design-after-dark.jpg";
+  if (/trail|run|walk|hike/.test(label)) return "/events/trail.jpg";
+  if (/ceramic|pottery|clay/.test(label)) return "/events/ceramics.jpg";
+  if (/founder|table|talk|panel/.test(label)) return "/events/founders.jpg";
+  if (/night|midnight|movie|film/.test(label)) return "/events/midnight.jpg";
+  return FALLBACK_IMAGES[hash(id) % FALLBACK_IMAGES.length];
+}
+
+export function initialsOf(name: string) {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
+export function toStudentEvent(detail: EventDetail, registration?: RegistrationDetail): StudentEvent {
+  return {
+    id: detail.id,
+    title: detail.title,
+    host: detail.club.name,
+    clubId: detail.club.id,
+    weekday: fmtWeekday(detail.startAt),
+    day: Number(fmtDay(detail.startAt)),
+    month: fmtMonth(detail.startAt),
+    iso: localIsoDay(detail.startAt),
+    time: fmtTime(detail.startAt),
+    venue: detail.location,
+    price: "Free",
+    seats: detail.seatsLeft <= 0 ? "Full" : `${detail.seatsLeft} spots left`,
+    confirmed: detail.confirmedCount,
+    capacity: detail.capacity,
+    category: detail.club.name,
+    description: detail.description ?? "The organizer has not added a description yet.",
+    image: imageFor(detail.id, detail.imageUrl, detail.title),
+    code: registration?.shortCode ?? "",
+  };
+}
+
+/** A pass built from a registration, so tickets still show when the event list is filtered. */
+export function registrationToEvent(registration: RegistrationDetail): StudentEvent {
+  const start = registration.event.startAt;
+  return {
+    id: registration.event.id,
+    title: registration.event.title,
+    host: registration.event.clubName ?? "Campus club",
+    clubId: "",
+    weekday: fmtWeekday(start),
+    day: Number(fmtDay(start)),
+    month: fmtMonth(start),
+    iso: localIsoDay(start),
+    time: fmtTime(start),
+    venue: registration.event.location,
+    price: "Free",
+    seats: registration.attended ? "You are checked in" : "Seat confirmed",
+    confirmed: 1,
+    capacity: 1,
+    category: registration.event.clubName ?? "Campus club",
+    description: "",
+    image: imageFor(registration.event.id, null, registration.event.title),
+    code: registration.shortCode,
+  };
+}
+
+export function clubView(club: ClubSummary, events: StudentEvent[]): Club {
+  const palette = ACCENTS[hash(club.name) % ACCENTS.length];
+  const next = events.find((event) => event.clubId === club.id);
+  return {
+    id: club.id,
+    name: club.name,
+    initials: initialsOf(club.name),
+    kind: "Campus club",
+    accent: palette.accent,
+    ink: palette.ink,
+    next: next ? `${next.title} · ${next.weekday}` : "No upcoming events",
+  };
+}
+
+export function toOrganizerEvent(detail: EventDetail, stats?: { registered: number; attended: number }): OrganizerEvent {
+  const start = new Date(detail.startAt).getTime();
+  const end = new Date(detail.endAt).getTime();
+  const now = Date.now();
+  const live = start <= now && now <= end;
+  const status: OrganizerStatus =
+    detail.status === "DRAFT"
+      ? "Draft"
+      : detail.status === "CANCELLED"
+        ? "Cancelled"
+        : detail.status === "COMPLETED"
+          ? "Completed"
+          : live
+            ? "Live"
+            : "Published";
+
+  return {
+    id: detail.id,
+    title: detail.title,
+    when: `${fmtWeekday(detail.startAt)} ${fmtDay(detail.startAt)} ${fmtMonth(detail.startAt)} · ${fmtTime(detail.startAt)}`,
+    room: detail.location,
+    filled: stats?.registered ?? detail.confirmedCount,
+    cap: detail.capacity,
+    checked: stats?.attended ?? 0,
+    status,
+    live,
+    image: imageFor(detail.id, detail.imageUrl, detail.title),
+    startAt: detail.startAt,
+    endAt: detail.endAt,
+  };
+}
+
+export function toGuest(participant: Participant, eventId: string): Guest {
+  return {
+    id: participant.registrationId,
+    eventId,
+    name: participant.student?.fullName ?? "Guest",
+    code: shortCodeOf(participant.registrationId),
+    time: participant.checkedInAt ? fmtTime(participant.checkedInAt) : "—",
+    checkedIn: participant.attended,
+    studentNumber: participant.student?.studentNumber,
+  };
+}

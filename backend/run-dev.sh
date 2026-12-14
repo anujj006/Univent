@@ -34,5 +34,6 @@ load_env ../.env.local
 load_env .env
 
 export APP_PORT="${APP_PORT:-8080}"
+export APP_CORS_ALLOWED_ORIGINS="${APP_CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}"
 
 exec ./mvnw spring-boot:run

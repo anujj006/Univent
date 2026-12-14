@@ -1,8 +1,18 @@
 import { useEffect, useRef, useState } from "react";
+import { errorMessage } from "../../lib/api";
+
+export type AuthPayload = {
+  mode: "login" | "register";
+  role: "student" | "organizer";
+  fullName?: string;
+  email: string;
+  password: string;
+  demo?: "student" | "organizer";
+};
 
 type Props = {
   onClose: () => void;
-  onSignIn?: (role: "student" | "organizer") => void;
+  onSignIn?: (payload: AuthPayload) => Promise<void>;
 };
 
 const LINE = "#e4d9c8";
@@ -12,6 +22,23 @@ export default function AuthPage({ onClose, onSignIn }: Props) {
   const [isLogin, setIsLogin] = useState(true);
   const [role, setRole] = useState<"student" | "organizer">("student");
   const [showPassword, setShowPassword] = useState(false);
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = async (payload: AuthPayload) => {
+    if (!onSignIn || pending) return;
+    setError(null);
+    setPending(true);
+    try {
+      await onSignIn(payload);
+    } catch (cause) {
+      setError(errorMessage(cause));
+      setPending(false);
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -281,7 +308,13 @@ export default function AuthPage({ onClose, onSignIn }: Props) {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            onSignIn?.(role);
+            void submit({
+              mode: isLogin ? "login" : "register",
+              role,
+              fullName,
+              email,
+              password,
+            });
           }}
           className="mt-6 flex flex-col gap-4"
         >
@@ -300,6 +333,8 @@ export default function AuthPage({ onClose, onSignIn }: Props) {
                 <input
                   id="auth-name"
                   type="text"
+                  value={fullName}
+                  onChange={(event) => setFullName(event.target.value)}
                   placeholder="Ada Lovelace"
                   required
                   className="w-full rounded-xl border bg-[#f3ecdd] py-3 pl-10 pr-3.5 text-[13.5px] text-plum placeholder:text-plum/30 focus:border-plum/40 focus:outline-none"
@@ -323,7 +358,10 @@ export default function AuthPage({ onClose, onSignIn }: Props) {
               <input
                 id="auth-email"
                 type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
                 placeholder="you@campus.edu"
+                autoComplete="email"
                 required
                 className="w-full rounded-xl border bg-[#f3ecdd] py-3 pl-10 pr-3.5 text-[13.5px] text-plum placeholder:text-plum/30 focus:border-plum/40 focus:outline-none"
                 style={{ borderColor: LINE }}
@@ -345,7 +383,10 @@ export default function AuthPage({ onClose, onSignIn }: Props) {
               <input
                 id="auth-password"
                 type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
                 placeholder="Your secret handshake"
+                autoComplete={isLogin ? "current-password" : "new-password"}
                 required
                 className="w-full rounded-xl border bg-[#f3ecdd] py-3 pl-10 pr-11 text-[13.5px] text-plum placeholder:text-plum/30 focus:border-plum/40 focus:outline-none"
                 style={{ borderColor: LINE }}
@@ -372,11 +413,21 @@ export default function AuthPage({ onClose, onSignIn }: Props) {
             </div>
           </div>
 
+          {error && (
+            <p
+              role="alert"
+              className="rounded-xl border border-[#c98a7a]/50 bg-[#f6e4dd] px-3.5 py-2.5 text-[11.5px] leading-[1.5] text-[#7c2d20]"
+            >
+              {error}
+            </p>
+          )}
+
           <button
             type="submit"
-            className="mt-1 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#2b0a0d] px-4 py-3.5 text-[14px] font-medium text-cream transition-colors hover:bg-[#3c1014]"
+            disabled={pending || !onSignIn}
+            className="mt-1 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#2b0a0d] px-4 py-3.5 text-[14px] font-medium text-cream transition-colors hover:bg-[#3c1014] disabled:cursor-wait disabled:opacity-60"
           >
-            {modeLabel} as {roleLabel}
+            {pending ? (isLogin ? "Signing in…" : "Creating account…") : `${modeLabel} as ${roleLabel}`}
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gold text-[#2b0a0d]">
               <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" />
@@ -395,8 +446,9 @@ export default function AuthPage({ onClose, onSignIn }: Props) {
         {/* SSO */}
         <button
           type="button"
-          onClick={() => onSignIn?.(role)}
-          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border bg-transparent px-4 py-3.5 text-[13.5px] font-medium text-plum/85 transition-colors hover:bg-plum/[0.04]"
+          disabled={pending || !onSignIn}
+          onClick={() => void submit({ mode: "login", role, email: "", password: "", demo: role })}
+          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border bg-transparent px-4 py-3.5 text-[13.5px] font-medium text-plum/85 transition-colors hover:bg-plum/[0.04] disabled:cursor-wait disabled:opacity-60"
           style={{ borderColor: LINE }}
         >
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
@@ -411,8 +463,8 @@ export default function AuthPage({ onClose, onSignIn }: Props) {
           <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#d2a960]" />
           <p className="text-[11px] leading-[1.55] text-plum/55">
             {isLogin
-              ? "This is a preview space. Use any email and a password with 4+ characters to explore as a student."
-              : "This is a preview space. Pick any email and a password with 4+ characters to join as a student."}
+              ? "Demo accounts: student@univent.local or organizer@univent.local, password Passw0rd123. SSO signs in as the demo account for the role you pick."
+              : "New accounts start as students. Use a password of 8+ characters with a letter and a digit."}
           </p>
         </div>
 

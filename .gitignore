@@ -1,6 +1,7 @@
 # local secrets and tool state
 .neon
 .env.local
+.env.local.txt
 .originkit/
 
 # dependencies and build output
