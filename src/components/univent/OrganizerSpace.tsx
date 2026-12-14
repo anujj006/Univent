@@ -14,6 +14,7 @@ import {
 } from "../../lib/api";
 import type { CreateEventInput, OrganizerClubStats } from "../../lib/api";
 import { checkInOpen } from "../../lib/format";
+import DatePicker from "./DatePicker";
 import { initialsOf, toGuest, toOrganizerEvent } from "./space-data";
 import type { Guest, OrganizerEvent } from "./space-data";
 
@@ -1036,6 +1037,9 @@ function CreateEvent({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const selectedDate = new Date(`${date}T12:00`);
+  const todayStart = new Date();
+  todayStart.setHours(0, 0, 0, 0);
   const valid = title.trim().length > 1 && date.trim().length > 0 && time.trim().length > 0;
 
   const submit = async () => {
@@ -1067,96 +1071,130 @@ function CreateEvent({
     }
   };
 
-  const field =
-    "w-full rounded-[0.7rem] border bg-[#f6efe1] px-3.5 py-2.5 text-[12.5px] text-plum placeholder:text-plum/30 transition-colors focus:border-plum/40 focus:bg-paper focus:outline-none";
-
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-plum/55 px-0 backdrop-blur-[3px] sm:items-center sm:px-5" role="presentation" onClick={onClose}>
+    <div
+      className="create-scrim fixed inset-0 z-40 flex items-end justify-center bg-plum/55 px-0 backdrop-blur-[3px] sm:items-center sm:px-5"
+      role="presentation"
+      onClick={onClose}
+    >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="create-event-title"
         onClick={(event) => event.stopPropagation()}
-        className="max-h-[92vh] w-full max-w-[480px] overflow-y-auto rounded-t-[1.6rem] bg-paper p-6 shadow-[0_40px_100px_rgba(24,5,8,0.5)] sm:rounded-[1.6rem]"
+        className="create-shell max-h-[92vh] w-full max-w-[492px] rounded-t-[1.9rem] bg-plum/[0.07] p-1.5 ring-1 ring-plum/10 shadow-[0_40px_100px_rgba(24,5,8,0.5)] sm:rounded-[1.9rem]"
       >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-[9px] uppercase tracking-[0.22em] text-[#9a7040]">New listing</p>
-            <h2 id="create-event-title" className="space-display mt-1.5 text-[34px] leading-[0.98]">
-              Create an event.
-            </h2>
-            <p className="mt-1.5 text-[11.5px] text-plum/45">It starts as a draft. Publish when the room is ready.</p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border bg-transparent text-plum/60 hover:bg-plum/5 hover:text-plum"
-            style={{ borderColor: "var(--space-line-strong)" }}
-          >
-            <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.6">
-              <path d="M4 4l8 8M12 4l-8 8" />
-            </svg>
-          </button>
-        </div>
+        <div className="create-sheet relative max-h-[calc(92vh-12px)] overflow-y-auto overflow-x-hidden rounded-t-[1.55rem] bg-paper px-5 pb-5 pt-6 sm:rounded-[1.55rem] sm:px-6 sm:pb-6">
+          <div className="space-haze pointer-events-none absolute -right-14 -top-20 h-44 w-44 rounded-full bg-gold/30 blur-3xl" />
+          <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#a67c4b]/45 to-transparent" />
 
-        <form
-          className="mt-5 flex flex-col gap-3.5"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void submit();
-          }}
-        >
-          <div>
-            <label htmlFor="new-title" className="mb-1.5 block text-[11px] font-medium text-plum/70">Event name</label>
-            <input id="new-title" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Zine fair and swap" className={field} style={{ borderColor: "var(--space-line)" }} required />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
+          <div className="create-parts relative flex items-start justify-between gap-4">
             <div>
-              <label htmlFor="new-date" className="mb-1.5 block text-[11px] font-medium text-plum/70">Date</label>
-              <input id="new-date" type="date" value={date} onChange={(event) => setDate(event.target.value)} className={field} style={{ borderColor: "var(--space-line)" }} required />
+              <p className="flex items-center gap-2 text-[9px] uppercase tracking-[0.22em] text-[#9a7040]">
+                <span className="h-px w-5 bg-[#a67c4b]/60" />
+                New listing
+              </p>
+              <h2 id="create-event-title" className="space-display mt-2 text-[35px] leading-[0.95]">
+                Create an event.
+              </h2>
+              <p className="mt-2 max-w-[290px] text-[11.5px] leading-[1.5] text-plum/45">
+                It starts as a draft. Publish when the room is ready.
+              </p>
             </div>
-            <div>
-              <label htmlFor="new-time" className="mb-1.5 block text-[11px] font-medium text-plum/70">Time</label>
-              <input id="new-time" type="time" value={time} onChange={(event) => setTime(event.target.value)} className={field} style={{ borderColor: "var(--space-line)" }} required />
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="new-room" className="mb-1.5 block text-[11px] font-medium text-plum/70">Venue</label>
-            <input id="new-room" value={room} onChange={(event) => setRoom(event.target.value)} placeholder="The Foundry, Studio 204" className={field} style={{ borderColor: "var(--space-line)" }} />
-          </div>
-
-          <div>
-            <label htmlFor="new-cap" className="mb-1.5 block text-[11px] font-medium text-plum/70">Capacity</label>
-            <input id="new-cap" type="number" min="1" value={cap} onChange={(event) => setCap(event.target.value)} className={field} style={{ borderColor: "var(--space-line)" }} />
-          </div>
-
-          {error && (
-            <p role="alert" className="rounded-xl border border-[#c98a7a]/50 bg-[#f6e4dd] px-3.5 py-2.5 text-[11.5px] text-[#7c2d20]">
-              {error}
-            </p>
-          )}
-
-          <div className="mt-1 flex gap-2">
-            <button
-              type="submit"
-              disabled={!valid || pending}
-              className="flex-1 cursor-pointer rounded-full border-none bg-plum px-4 py-3 text-[12.5px] font-medium text-cream transition-colors hover:bg-wine disabled:cursor-wait disabled:opacity-40"
-            >
-              {pending ? "Creating draft…" : "Create draft"}
-            </button>
             <button
               type="button"
               onClick={onClose}
-              className="cursor-pointer rounded-full border bg-transparent px-4 py-3 text-[12.5px] font-medium text-plum/65 hover:bg-plum/5"
+              aria-label="Close"
+              className="create-close flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border bg-transparent text-plum/55 hover:bg-plum/[0.04] hover:text-plum"
               style={{ borderColor: "var(--space-line-strong)" }}
             >
-              Cancel
+              <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.6">
+                <path d="M4 4l8 8M12 4l-8 8" />
+              </svg>
             </button>
           </div>
-        </form>
+
+          <form
+            className="create-parts relative mt-6 flex flex-col gap-4"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void submit();
+            }}
+          >
+            <div>
+              <label htmlFor="new-title" className="create-label">Event name</label>
+              <input id="new-title" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Zine fair and swap" className="create-field" required />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="new-date" className="create-label">Date</label>
+                <DatePicker
+                  selected={selectedDate}
+                  onSelect={(next) => setDate(localDay(next))}
+                  minDate={todayStart}
+                />
+              </div>
+              <div>
+                <label htmlFor="new-time" className="create-label">Time</label>
+                <input id="new-time" type="time" value={time} onChange={(event) => setTime(event.target.value)} className="create-field" style={{ colorScheme: "light" }} required />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="new-room" className="create-label">Venue</label>
+              <input id="new-room" value={room} onChange={(event) => setRoom(event.target.value)} placeholder="The Foundry, Studio 204" className="create-field" />
+            </div>
+
+            <div>
+              <label htmlFor="new-cap" className="create-label">Capacity</label>
+              <div className="relative">
+                <input id="new-cap" type="number" min="1" value={cap} onChange={(event) => setCap(event.target.value)} className="create-field pr-16 tabular-nums" style={{ colorScheme: "light" }} />
+                <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[9px] uppercase tracking-[0.16em] text-plum/35">
+                  seats
+                </span>
+              </div>
+            </div>
+
+            {error && (
+              <p role="alert" className="create-error rounded-xl border border-[#c98a7a]/50 bg-[#f6e4dd] px-3.5 py-2.5 text-[11.5px] text-[#7c2d20]">
+                {error}
+              </p>
+            )}
+
+            <div className="mt-1 flex gap-2">
+              <button
+                type="submit"
+                disabled={!valid || pending}
+                className="create-submit flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border-none bg-plum px-4 py-2.5 text-[12.5px] font-medium text-cream hover:bg-wine disabled:cursor-wait disabled:opacity-45"
+              >
+                {pending ? (
+                  <>
+                    <span className="create-spinner" aria-hidden="true" />
+                    Creating draft…
+                  </>
+                ) : (
+                  <>
+                    Create draft
+                    <span className="create-arrow flex h-7 w-7 items-center justify-center rounded-full bg-cream/10" aria-hidden="true">
+                      <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="1.4">
+                        <path d="M3 9L9 3M4 3h5v5" />
+                      </svg>
+                    </span>
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="create-cancel cursor-pointer rounded-full border bg-transparent px-4 py-2.5 text-[12.5px] font-medium text-plum/65 hover:bg-plum/5 hover:text-plum"
+                style={{ borderColor: "var(--space-line-strong)" }}
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   );
