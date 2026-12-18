@@ -31,8 +31,9 @@ URL, or separate `spring.datasource.*` settings.
 | `DATABASE_URL` / `DATABASE_URL_UNPOOLED` / `APP_DATABASE_URL` | Postgres connection URL |
 | `JWT_SECRET` | Access token signing key, 32+ chars |
 | `TICKET_SECRET` | QR ticket signing key, 32+ chars |
-| `APP_CORS_ALLOWED_ORIGINS` | Frontend origin, default `http://localhost:3000` |
+| `APP_CORS_ALLOWED_ORIGINS` | Frontend origins, comma separated, default `http://localhost:3000`. In production, add the deployed frontend origin, for example `https://univent-ifr8.vercel.app` |
 | `APP_COOKIE_SECURE` | `true` in production (HTTPS only) |
+| `APP_COOKIE_SAME_SITE` | `Lax` by default. Use `None` (with `APP_COOKIE_SECURE=true`) when the frontend and API are on different sites |
 | `APP_PORT` | API port, default 8080 |
 | `APP_SEED_ENABLED` | Seed accounts and demo data, default true |
 | `APP_SEED_DEMO` | Seed clubs and events, default true |

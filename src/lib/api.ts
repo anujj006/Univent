@@ -1,5 +1,8 @@
-const RAW_BASE =
-  (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "http://127.0.0.1:8080/api/v1";
+const ENV_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim();
+const LOCAL_HOSTS = ["localhost", "127.0.0.1"];
+const IS_LOCAL = typeof window !== "undefined" && LOCAL_HOSTS.includes(window.location.hostname);
+
+const RAW_BASE = ENV_BASE || (IS_LOCAL ? "http://127.0.0.1:8080/api/v1" : "");
 
 export const API_BASE = RAW_BASE.replace(/\/$/, "");
 
@@ -30,11 +33,20 @@ async function request<T>(path: string, init: RequestInit = {}, auth = true, all
   if (init.body !== undefined) headers.set("Content-Type", "application/json");
   if (auth && accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
 
+  if (!API_BASE) {
+    throw failure(0, "The API address is not set. Add VITE_API_BASE_URL in the hosting settings and redeploy.");
+  }
+
   let response: Response;
   try {
     response = await fetch(`${API_BASE}${path}`, { ...init, headers, credentials: "include" });
   } catch {
-    throw failure(0, "The API is not reachable. Start the backend and try again.");
+    throw failure(
+      0,
+      IS_LOCAL
+        ? "The API is not reachable. Start the backend and try again."
+        : "The API is not reachable. Check that the backend is running and that VITE_API_BASE_URL is correct.",
+    );
   }
 
   if (response.status === 401 && auth && allowRefresh) {

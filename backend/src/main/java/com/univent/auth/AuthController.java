@@ -26,10 +26,13 @@ public class AuthController {
 
     private final AuthService authService;
     private final boolean secureCookie;
+    private final String sameSite;
 
-    public AuthController(AuthService authService, @Value("${app.cookie.secure:false}") boolean secureCookie) {
+    public AuthController(AuthService authService, @Value("${app.cookie.secure:false}") boolean secureCookie,
+                          @Value("${app.cookie.same-site:Lax}") String sameSite) {
         this.authService = authService;
         this.secureCookie = secureCookie;
+        this.sameSite = sameSite;
     }
 
     @PostMapping("/register")
@@ -73,7 +76,7 @@ public class AuthController {
         return ResponseCookie.from(REFRESH_COOKIE, value)
                 .httpOnly(true)
                 .secure(secureCookie)
-                .sameSite("Lax")
+                .sameSite(sameSite)
                 .path("/api/v1/auth")
                 .maxAge(maxAge)
                 .build();
